@@ -5,44 +5,40 @@ import QuizResult from './components/QuizResult';
 import SpellingTypingGame from './components/SpellingTypingGame';
 import type { QuizItem } from './types/quizItem';
 import ResultHistory from './components/ResultHistory';
-import { fetchQuizItems, splitQuizItems } from './services/quizWords';
+import { splitQuizItems } from './services/quizWords';
 import VocabularyStudy from './components/VocabularyStudy';
+import { getQuizItems } from './data/quizWords';
 
-type Grade = 15;
 type Lesson = 1 | 2 | 3;
 type Selection = Lesson | 'all' | 'result' | null;
 
-const gradeMeta: Record<Grade, { title: string; description: string; lessonLabels: Record<Lesson, string> }> = {
-    15: {
-        title: '15급 단어 퀴즈',
-        description: '과학, 환경, 예술, 생활 단어를 30개·30개·40개씩 나눠 집중하거나 전체 100개를 한 번에 도전하세요.',
-        lessonLabels: {
-            1: '과학·환경·예술',
-            2: '공연·자연·상태',
-            3: '생활·여행·사회',
-        },
+const gradeMeta = {
+    title: '15급 B 단어 퀴즈',
+    description: '15급 B 단어를 30개·30개·40개씩 나눠 집중하거나 전체 100개를 한 번에 도전하세요.',
+    lessonLabels: {
+        1: '생활·사회·환경',
+        2: '생활·패션·환경',
+        3: '사회·성격·스포츠',
     },
 };
 
 const lessonMeta = [
-    { id: 1 as Lesson, range: '1-30', count: 30, accent: 'bg-[#b8ead6]' },
-    { id: 2 as Lesson, range: '31-60', count: 30, accent: 'bg-[#f8df74]' },
-    { id: 3 as Lesson, range: '61-100', count: 40, accent: 'bg-[#ffb7a8]' },
+    { id: 1 as Lesson, range: '101-130', count: 30, accent: 'bg-[#b8ead6]' },
+    { id: 2 as Lesson, range: '131-160', count: 30, accent: 'bg-[#f8df74]' },
+    { id: 3 as Lesson, range: '161-200', count: 40, accent: 'bg-[#ffb7a8]' },
 ];
 
 export default function App() {
     const [selected, setSelected] = useState<Selection>(null);
-    const selectedGrade: Grade = 15;
+    const selectedGrade = 'B' as const;
     const [gameMode, setGameMode] = useState<'quiz' | 'spelling-typing' | 'study' | null>(null);
-    const [quizItems, setQuizItems] = useState<QuizItem[]>([]);
-    const [isLoadingWords, setIsLoadingWords] = useState(true);
-    const [wordLoadNotice, setWordLoadNotice] = useState('');
+    const quizItems = useMemo(() => getQuizItems(), []);
     const [shuffledItems, setShuffledItems] = useState<QuizItem[]>([]);
     const [isDarkMode, setIsDarkMode] = useState(false);
 
     const quizSets = useMemo(() => splitQuizItems(quizItems), [quizItems]);
-    const currentGradeMeta = gradeMeta[selectedGrade];
-    const areWordsReady = !isLoadingWords && quizItems.length === 100;
+    const currentGradeMeta = gradeMeta;
+    const areWordsReady = quizItems.length === 100;
     const setsByLesson: Record<Lesson, QuizItem[]> = {
         1: quizSets.first,
         2: quizSets.second,
@@ -81,30 +77,6 @@ export default function App() {
     useEffect(() => {
         document.documentElement.classList.toggle('dark', isDarkMode);
     }, [isDarkMode]);
-
-    useEffect(() => {
-        let isMounted = true;
-        setIsLoadingWords(true);
-        setQuizItems([]);
-        setWordLoadNotice('');
-
-        fetchQuizItems(selectedGrade)
-            .then((items) => {
-                if (!isMounted) return;
-                setQuizItems(items);
-                setWordLoadNotice('');
-            })
-            .catch((error) => {
-                if (!isMounted) return;
-                console.error('Supabase 단어 로드 실패:', error);
-                setQuizItems([]);
-                setWordLoadNotice('단어를 불러오지 못했습니다. 네트워크 연결을 확인한 뒤 새로고침해 주세요.');
-            })
-            .finally(() => {
-                if (isMounted) setIsLoadingWords(false);
-            });
-        return () => { isMounted = false; };
-    }, []);
 
     if (selected === 'result') {
         return <ResultHistory onGoMain={goMain} />;
@@ -149,7 +121,7 @@ export default function App() {
                 <section className="mb-10 grid gap-7 lg:grid-cols-[1fr_320px] lg:items-end">
                     <div>
                         <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#b8ead6] px-3 py-1.5 text-xs font-bold text-[#173d31]">
-                            <Sparkles size={14} /> {selectedGrade}급 100 WORDS
+                            <Sparkles size={14} /> 15급 {selectedGrade} 100 WORDS
                         </div>
                         <h1 className="max-w-3xl text-4xl font-black leading-[1.08] sm:text-6xl">
                             오늘의 단어를<br />내 것으로 만드는 시간
@@ -170,12 +142,6 @@ export default function App() {
                         <History size={24} />
                     </button>
                 </section>
-
-                {wordLoadNotice && (
-                    <div className="mb-6 rounded-lg border border-[#d6aa16] bg-[#fff2bd] px-4 py-3 text-sm font-medium text-[#5f4b00]">
-                        {wordLoadNotice}
-                    </div>
-                )}
 
                 <section className="overflow-hidden rounded-lg border border-black/15 bg-white dark:border-white/15 dark:bg-[#242724]">
                     <div className="grid grid-cols-[64px_1fr_auto] items-center border-b border-black/10 px-4 py-3 text-xs font-bold text-black/40 dark:border-white/10 dark:text-white/40 sm:grid-cols-[90px_1fr_360px] sm:px-6">
@@ -235,7 +201,7 @@ export default function App() {
                         onClick={() => startStudy('all')}
                         className="flex min-h-24 items-center justify-between rounded-lg bg-[#f8df74] p-5 text-left text-[#171717] transition hover:-translate-y-1 disabled:opacity-40"
                     >
-                        <span><span className="block text-xs font-bold opacity-55">FULL STUDY</span><span className="mt-1 block text-xl font-black">전체 100개 학습</span></span>
+                        <span><span className="block text-xs font-bold opacity-55">FULL STUDY</span><span className="mt-1 block text-xl font-black">B 전체 100개 학습</span></span>
                         <BookOpen size={25} />
                     </button>
                     <button
@@ -244,7 +210,7 @@ export default function App() {
                         onClick={() => startQuiz('all', 'quiz')}
                         className="flex min-h-24 items-center justify-between rounded-lg bg-[#ffb7a8] p-5 text-left text-[#171717] transition hover:-translate-y-1 disabled:opacity-40"
                     >
-                        <span><span className="block text-xs font-bold opacity-55">FULL TEST</span><span className="mt-1 block text-xl font-black">전체 100개 퀴즈</span></span>
+                        <span><span className="block text-xs font-bold opacity-55">FULL TEST</span><span className="mt-1 block text-xl font-black">B 전체 100개 퀴즈</span></span>
                         <ArrowRight size={25} />
                     </button>
                     <button
@@ -253,7 +219,7 @@ export default function App() {
                         onClick={() => startQuiz('all', 'spelling-typing')}
                         className="flex min-h-24 items-center justify-between rounded-lg bg-[#b8ead6] p-5 text-left text-[#171717] transition hover:-translate-y-1 disabled:opacity-40"
                     >
-                        <span><span className="block text-xs font-bold opacity-55">SPEED MODE</span><span className="mt-1 block text-xl font-black">전체 타자 게임</span></span>
+                        <span><span className="block text-xs font-bold opacity-55">SPEED MODE</span><span className="mt-1 block text-xl font-black">B 전체 타자 게임</span></span>
                         <Keyboard size={25} />
                     </button>
                 </section>

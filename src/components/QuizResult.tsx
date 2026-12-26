@@ -6,12 +6,12 @@ import { saveQuizResult } from '../services/quizResults';
 import catGif from '../assets/cat.gif';
 
 type Lesson = 1 | 2 | 3 | 'all';
-type Grade = 15;
+type Grade = 'B';
 
 const lessonRanges: Record<Exclude<Lesson, 'all'>, string> = {
-    1: '1-30',
-    2: '31-60',
-    3: '61-100',
+    1: '101-130',
+    2: '131-160',
+    3: '161-200',
 };
 
 const QuizResult: React.FC<{ items: QuizItem[]; grade: Grade; lesson: Lesson; onGoMain: () => void }> = ({ items, grade, lesson, onGoMain }) => {
@@ -50,7 +50,7 @@ const QuizResult: React.FC<{ items: QuizItem[]; grade: Grade; lesson: Lesson; on
         const wrongItems = updatedResults.filter((item) => !item.isCorrect);
         const result = {
             date: new Date().toLocaleString(),
-            lesson: lesson === 'all' ? `${grade}급 · 전체` : `${grade}급 · ${lesson}단계`,
+            lesson: lesson === 'all' ? `15급 ${grade} · 전체` : `15급 ${grade} · ${lesson}단계`,
             correctCount,
             total: updatedResults.length,
             wrongList: wrongItems.map((item) => ({ korean: item.korean, correct: item.correctAnswer, user: item.userAnswer })),
@@ -61,8 +61,8 @@ const QuizResult: React.FC<{ items: QuizItem[]; grade: Grade; lesson: Lesson; on
             setSaveError('');
             await saveQuizResult(result);
         } catch (error) {
-            console.error('Supabase 퀴즈 결과 저장 실패:', error);
-            setSaveError('결과를 저장하지 못했습니다. 잠시 후 다시 제출해 주세요.');
+            console.error('로컬 퀴즈 결과 저장 실패:', error);
+            setSaveError('결과를 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.');
         }
     };
 
@@ -139,7 +139,7 @@ const QuizResult: React.FC<{ items: QuizItem[]; grade: Grade; lesson: Lesson; on
                         <ArrowLeft size={19} /> <span className="hidden sm:inline">처음으로</span>
                     </button>
                     <div className="text-center">
-                        <p className="text-xs font-bold text-black/40 dark:text-white/40">{grade}급 단어 시험</p>
+                        <p className="text-xs font-bold text-black/40 dark:text-white/40">15급 {grade} 단어 시험</p>
                         <p className="font-black">{lessonTitle}</p>
                     </div>
                     <div className="min-w-14 text-right text-sm font-bold">{quizResults.length}문제</div>

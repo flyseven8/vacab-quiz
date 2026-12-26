@@ -1,13 +1,13 @@
 import { ArrowLeft, Play, Volume2 } from 'lucide-react';
 import type { QuizItem } from '../types/quizItem';
 
-type Grade = 15;
+type Grade = 'B';
 type Lesson = 1 | 2 | 3 | 'all';
 
 const lessonRanges: Record<Exclude<Lesson, 'all'>, string> = {
-    1: '1-30',
-    2: '31-60',
-    3: '61-100',
+    1: '101-130',
+    2: '131-160',
+    3: '161-200',
 };
 
 const getLessonTitle = (lesson: Lesson) => lesson === 'all' ? '전체 100개' : `${lesson}단계 · ${lessonRanges[lesson]}번`;
@@ -28,7 +28,7 @@ const VocabularyStudy: React.FC<{
     onGoMain: () => void;
     onStartQuiz: () => void;
 }> = ({ items, grade, lesson, onGoMain, onStartQuiz }) => {
-    const startNumber = lesson === 'all' ? 1 : lesson === 1 ? 1 : lesson === 2 ? 31 : 61;
+    const startNumber = lesson === 'all' ? 101 : lesson === 1 ? 101 : lesson === 2 ? 131 : 161;
 
     return (
         <main className="min-h-screen bg-[#f6f7f2] text-[#171717] dark:bg-[#171917] dark:text-[#f4f5ef]">
@@ -38,7 +38,7 @@ const VocabularyStudy: React.FC<{
                         <ArrowLeft size={19} /> <span className="hidden sm:inline">처음으로</span>
                     </button>
                     <div className="text-center">
-                        <p className="text-xs font-bold text-black/40 dark:text-white/40">{grade}급 단어 학습</p>
+                        <p className="text-xs font-bold text-black/40 dark:text-white/40">15급 {grade} 단어 학습</p>
                         <p className="font-black">{getLessonTitle(lesson)}</p>
                     </div>
                     <div className="min-w-14 text-right text-sm font-bold">{items.length}개</div>

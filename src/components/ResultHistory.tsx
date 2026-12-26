@@ -20,7 +20,7 @@ const getGroupKey = (timestamp: number) => {
     return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 };
 
-const formatLessonLabel = (lesson: string) => lesson.includes('급') ? lesson : `15급 · ${lesson}`;
+const formatLessonLabel = (lesson: string) => lesson.includes('급') ? lesson : `15급 B · ${lesson}`;
 
 const ResultHistory: React.FC<{ onGoMain: () => void }> = ({ onGoMain }) => {
     const [history, setHistory] = useState<QuizResultHistory[]>([]);
@@ -33,7 +33,7 @@ const ResultHistory: React.FC<{ onGoMain: () => void }> = ({ onGoMain }) => {
         getQuizResults()
             .then(setHistory)
             .catch((error) => {
-                console.error('Supabase 퀴즈 결과 조회 실패:', error);
+                console.error('로컬 퀴즈 결과 조회 실패:', error);
                 setLoadError('저장된 결과를 불러오지 못했습니다.');
             })
             .finally(() => setIsLoading(false));
@@ -67,7 +67,7 @@ const ResultHistory: React.FC<{ onGoMain: () => void }> = ({ onGoMain }) => {
             await deleteQuizResult(id);
             setHistory((current) => current.filter((item) => item.id !== id));
         } catch (error) {
-            console.error('Supabase 퀴즈 결과 삭제 실패:', error);
+            console.error('로컬 퀴즈 결과 삭제 실패:', error);
             setActionError('결과를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.');
         } finally {
             setDeletingId(null);
